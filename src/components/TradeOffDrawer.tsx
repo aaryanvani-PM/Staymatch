@@ -263,7 +263,7 @@ export const TradeOffDrawer: React.FC<TradeOffDrawerProps> = ({
         {/* Drawer Bottom Actions */}
         <div className="px-6 py-4 bg-white border-t border-[#E8DFD3] flex items-center justify-between shrink-0">
           <span className="text-xs text-slate-500">
-            Citations grounded in verified guest reviews from 2026.
+            Citations quote the sample review text bundled with this prototype (6 sample properties) — not verified guest reviews or live inventory.
           </span>
           <button
             onClick={onClose}

@@ -30,7 +30,7 @@ export const MetricsDrawer: React.FC<MetricsDrawerProps> = ({
                 A/B Testing & Evaluation Framework
               </h2>
               <p className="text-xs text-slate-500">
-                Quantifying the impact of citation-grounded discovery against standard OTA search.
+                Illustrative framework for how citation-backed discovery could be measured — figures here are assumptions, not measured impact.
               </p>
             </div>
           </div>

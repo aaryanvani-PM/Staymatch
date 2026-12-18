@@ -54,3 +54,15 @@ npm run dev
 ```
 
 Without a key, the app uses its rule-based fallback.
+
+## Guaranteed example queries (sample catalog)
+
+The catalog is only 6 sample properties, so most free-text queries will dead-end — that is a prototype limit, not a search failure. These queries are designed to return sample results:
+
+1. "Quiet stay near the beach with fast wifi for remote work"
+2. "Family place with a pool and kitchen, not too expensive"
+3. "Romantic mountain cabin with a view and breakfast"
+
+No booking, availability, pricing, or map is implemented. Citations quote bundled sample review text; they are not verified guest reviews. When no Gemini key is configured (or a call fails), decomposition falls back to local rules and the UI labels that source.
+
+> **Redeploy note (Dec 2026 honesty pass):** live site staymatchai.ai.studio is AI Studio-hosted; repo fixes reach visitors only after the owner pulls/syncs in AI Studio and republishes the same URL.

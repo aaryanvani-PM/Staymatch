@@ -107,7 +107,7 @@ export const CustomPropertyModal: React.FC<CustomPropertyModalProps> = ({
                 Add Custom Property to Sandbox
               </h2>
               <p className="text-xs text-slate-500">
-                Test how the engine decomposes and grounds citations against new unstructured reviews.
+                Test how the prototype decomposes a query against review text you paste. Sample data only.
               </p>
             </div>
           </div>

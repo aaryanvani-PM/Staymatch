@@ -12,6 +12,17 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+// Simple per-IP rate limit (prototype-grade; use a gateway/shared store in production).
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+function rateLimit(maxPerMinute: number) {
+  return (req: any, res: any, next: any) => {
+    const key = `${req.ip || 'unknown'}:${req.path}`;
+    const now = Date.now(); const bucket = rateBuckets.get(key);
+    if (!bucket || now > bucket.resetAt) { rateBuckets.set(key, { count: 1, resetAt: now + 60_000 }); return next(); }
+    if (bucket.count >= maxPerMinute) return res.status(429).json({ error: 'Too many requests. Please wait a minute and retry.', code: 'RATE_LIMITED' });
+    bucket.count += 1; return next();
+  };
+}
 const PORT = 3000;
 
 app.use(express.json());
@@ -34,7 +45,7 @@ let lastQuotaCheckTime = 0;
 const QUOTA_COOLDOWN_MS = 5 * 60 * 1000; // Check again after 5 minutes
 
 // /api/decompose endpoint: Decomposes natural language into hard filters & semantic review signals
-app.post('/api/decompose', async (req, res) => {
+app.post('/api/decompose', rateLimit(20), async (req, res) => {
   try {
     const { query } = req.body;
     if (!query || typeof query !== 'string') {
@@ -51,7 +62,7 @@ app.post('/api/decompose', async (req, res) => {
 User query: "${query}"`;
 
         const response = await geminiClient.models.generateContent({
-          model: 'gemini-3.8-flash',
+          model: 'gemini-2.5-flash',
           contents: prompt,
           config: {
             responseMimeType: 'application/json',
@@ -99,7 +110,7 @@ User query: "${query}"`;
               : ["Fast & Reliable Wi-Fi for Video Calls / Zoom", "Quiet Environment for Night Sleep", "Scuba Dive Logistics"],
             userIntentSummary: parsed.userIntentSummary || "Evaluating properties against hard filters and qualitative signals.",
             detectedVibe: parsed.detectedVibe || "Deep Focus Workcation & Coastal Discovery",
-            source: 'Gemini 3.8 Flash'
+            source: 'Gemini 2.5 Flash (server-side)'
           });
         }
       } catch (err: any) {
@@ -111,15 +122,15 @@ User query: "${query}"`;
 
     // High-fidelity heuristic engine
     const result = decomposeQuery(query);
-    return res.json({ ...result, source: 'StayMatch Semantic Engine' });
+    return res.json({ ...result, source: 'Local rule fallback (no AI call)' });
   } catch (outerErr: any) {
     const fallback = decomposeQuery(req.body?.query || '');
-    return res.json({ ...fallback, source: 'StayMatch Semantic Engine' });
+    return res.json({ ...fallback, source: 'Local rule fallback (no AI call)' });
   }
 });
 
 // /api/tradeoff endpoint: Synthesizes executive 3-way trade-off verdicts
-app.post('/api/tradeoff', async (req, res) => {
+app.post('/api/tradeoff', rateLimit(20), async (req, res) => {
   try {
     const { properties, query } = req.body;
     if (!properties || !Array.isArray(properties) || properties.length === 0) {
@@ -160,7 +171,7 @@ Context:
 ${summaryContext}`;
 
         const response = await geminiClient.models.generateContent({
-          model: 'gemini-3.8-flash',
+          model: 'gemini-2.5-flash',
           contents: prompt,
           config: {
             responseMimeType: 'application/json',
@@ -201,7 +212,7 @@ ${summaryContext}`;
           return res.json({
             pinnedProperties: properties,
             ...parsed,
-            source: 'Gemini 3.8 Flash'
+            source: 'Gemini 2.5 Flash (server-side)'
           });
         }
       } catch (err: any) {
@@ -212,10 +223,10 @@ ${summaryContext}`;
 
     // High-fidelity heuristic engine with knowledgeable travel expert persona
     const result = await synthesizeTradeOffVerdict(properties, query || '');
-    return res.json({ ...result, source: 'StayMatch Semantic Engine' });
+    return res.json({ ...result, source: 'Local rule fallback (no AI call)' });
   } catch (outerErr: any) {
     const fallback = await synthesizeTradeOffVerdict(req.body?.properties || [], req.body?.query || '');
-    return res.json({ ...fallback, source: 'StayMatch Semantic Engine' });
+    return res.json({ ...fallback, source: 'Local rule fallback (no AI call)' });
   }
 });
 

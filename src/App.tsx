@@ -24,7 +24,7 @@ export default function App() {
   );
   const [decomposed, setDecomposed] = useState<DecomposedQuery | null>(null);
   const [isDecomposing, setIsDecomposing] = useState<boolean>(false);
-  const [engineSource, setEngineSource] = useState<string>('Gemini 3.8 Flash');
+  const [engineSource, setEngineSource] = useState<string>('Gemini 2.5 Flash (server-side)');
 
   // UI Filter Toolbar state
   const [selectedRegion, setSelectedRegion] = useState<string>('All');
@@ -67,7 +67,7 @@ export default function App() {
       if (response.ok) {
         const data = await response.json();
         setDecomposed(data);
-        setEngineSource(data.source || 'Gemini 3.8 Flash');
+        setEngineSource(data.source || 'Gemini 2.5 Flash (server-side)');
         if (data.hardFilters?.region) {
           setSelectedRegion(data.hardFilters.region);
         }
@@ -78,7 +78,7 @@ export default function App() {
       // Resilient local fallback
       const localResult = decomposeQuery(queryToRun);
       setDecomposed(localResult);
-      setEngineSource('Heuristic Semantic Engine');
+      setEngineSource('Local rule fallback (no AI call)');
       if (localResult.hardFilters.region) {
         setSelectedRegion(localResult.hardFilters.region);
       }
@@ -204,6 +204,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1B242A]">
+      <div role="note" style={{background:'#451a03',color:'#fde68a',padding:'8px 16px',fontSize:12,textAlign:'center'}}>Prototype: 6 sample properties with sample reviews — no live inventory, booking, or verified guest reviews. Try: “Quiet place in Krabi under $130 with fast Wi-Fi for Zoom &amp; near dive shops”. Engine label below shows AI vs local rule fallback.</div>
       {/* Top Bar */}
       <Header
         pinnedCount={pinnedIds.length}
